@@ -1,0 +1,19 @@
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+
+# Git metadata and local logs
+.git/
+logs/*
+!logs/.gitkeep
+
+# Local dependencies and editor files
+vendor/
+.vscode/
+.idea/
+.DS_Store
+
+# Temporary uploads; use persistent object storage in production
+uploads/avatars/*
+uploads/payments/*

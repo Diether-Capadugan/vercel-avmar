@@ -1,0 +1,28 @@
+# Caddy configuration for the AVmar Bakery PHP application.
+:{$PORT:80} {
+    root * /app
+    encode zstd gzip
+
+    # Block private application folders from direct browser access.
+    @privateFolders path /config/* /includes/* /logs/* /database/* /.git/*
+    respond @privateFolders 403
+
+    # Never execute PHP files uploaded into the uploads directory.
+    @uploadedPhp path_regexp uploadedPhp (?i)^/uploads/.*[.]php$
+    respond @uploadedPhp 403
+
+    # Block hidden files such as .env and Git metadata.
+    @hiddenFiles path_regexp hiddenFiles (^|/)[.][^/]+
+    respond @hiddenFiles 403
+
+    # Add basic security headers.
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "same-origin"
+        -Server
+        -X-Powered-By
+    }
+
+    php_server
+}

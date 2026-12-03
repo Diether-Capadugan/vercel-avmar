@@ -1,0 +1,23 @@
+# Vercel container image for the AVmar Bakery PHP application.
+FROM dunglas/frankenphp:1-php8.4-alpine
+
+WORKDIR /app
+
+# Install CA certificates for MySQL TLS, use PHP production settings, and install pdo_mysql.
+RUN apk add --no-cache ca-certificates \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && install-php-extensions pdo_mysql
+
+# Copy the application source into the container.
+COPY . /app
+
+# Create writable runtime directories. These are temporary on Vercel and must
+# not be treated as permanent storage for customer uploads or sessions.
+RUN mkdir -p /app/logs /app/uploads/products /app/uploads/avatars /app/uploads/payments
+
+# Use the Caddy configuration included with this project.
+COPY Caddyfile /etc/caddy/Caddyfile
+
+ENV PORT=80
+
+CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
